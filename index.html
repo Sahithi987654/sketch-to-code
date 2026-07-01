@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SketchToCode</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="left-rail">
+        <div class="brand">
+          <div class="brand-mark">SC</div>
+          <div>
+            <h1>SketchToCode</h1>
+            <p>Sketch, style, export</p>
+          </div>
+        </div>
+        <section class="panel">
+          <div class="panel-title">Draw</div>
+          <div class="tool-grid">
+            <button class="tool-button active" data-tool="pen">P</button
+            ><button class="tool-button" data-tool="rectangle">R</button
+            ><button class="tool-button" data-tool="circle">C</button
+            ><button class="tool-button" data-tool="line">L</button
+            ><button class="tool-button" id="clearSketch">X</button>
+          </div>
+          <label class="field"
+            ><span>Stroke</span
+            ><input
+              id="strokeSize"
+              type="range"
+              min="2"
+              max="14"
+              value="4" /></label
+          ><label class="field"
+            ><span>Color</span
+            ><input id="strokeColor" type="color" value="#1f2937"
+          /></label>
+        </section>
+        <section class="panel">
+          <div class="panel-title">Components</div>
+          <div class="component-list">
+            <button class="component-chip" draggable="true" data-kind="button">
+              Button</button
+            ><button class="component-chip" draggable="true" data-kind="card">
+              Card</button
+            ><button class="component-chip" draggable="true" data-kind="text">
+              Text</button
+            ><button class="component-chip" draggable="true" data-kind="input">
+              Input</button
+            ><button class="component-chip" draggable="true" data-kind="image">
+              Image</button
+            ><button class="component-chip" draggable="true" data-kind="nav">
+              Nav
+            </button>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">Themes</div>
+          <div class="theme-list">
+            <button class="theme-chip active" data-theme="clean">
+              <span style="background: #126c8f"></span>Clean</button
+            ><button class="theme-chip" data-theme="bold">
+              <span style="background: #7c3aed"></span>Bold</button
+            ><button class="theme-chip" data-theme="warm">
+              <span style="background: #c35b6b"></span>Warm</button
+            ><button class="theme-chip" data-theme="mono">
+              <span style="background: #18212f"></span>Mono
+            </button>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">Background</div>
+          <label class="field"
+            ><span>Image URL</span
+            ><input
+              id="backgroundUrl"
+              type="url"
+              placeholder="Paste image link" /></label
+          ><label class="field"
+            ><span>Upload image</span
+            ><input id="backgroundFile" type="file" accept="image/*" /></label
+          ><button id="clearBackground" class="wide-button secondary">
+            Clear Background
+          </button>
+          <p class="hint">Applies to the generated UI canvas.</p>
+        </section>
+      </aside>
+      <main class="workspace">
+        <header class="topbar">
+          <div class="tabs">
+            <button class="tab active" data-view="sketch">Sketch</button
+            ><button class="tab" data-view="ui">Generated UI</button>
+          </div>
+          <div class="actions">
+            <button id="undoBtn">Undo</button><button id="redoBtn">Redo</button
+            ><button id="generateBtn">Generate UI</button
+            ><button id="saveBtn">Save</button
+            ><button id="exportBtn">Export Code</button>
+          </div>
+        </header>
+        <section id="sketchView" class="stage-wrap active">
+          <canvas id="sketchCanvas"></canvas>
+          <div class="canvas-label">
+            Draw wireframes with mouse, stylus, or touch
+          </div>
+        </section>
+        <section id="uiView" class="stage-wrap">
+          <div id="uiStage" class="ui-stage"></div>
+          <div class="canvas-label">
+            Drop components here, then select to customize
+          </div>
+        </section>
+      </main>
+      <aside class="right-rail">
+        <section class="panel inspector">
+          <div class="panel-title">Inspector</div>
+          <div id="emptyInspector" class="empty-state">
+            Select a component to edit its text, color, size, and position.
+          </div>
+          <div id="inspectorForm" class="hidden">
+            <label class="field"
+              ><span>Text</span><input id="editText"
+            /></label>
+            <div class="two-col">
+              <label class="field"
+                ><span>X</span><input id="editX" type="number" /></label
+              ><label class="field"
+                ><span>Y</span><input id="editY" type="number"
+              /></label>
+            </div>
+            <div class="two-col">
+              <label class="field"
+                ><span>Width</span><input id="editW" type="number" /></label
+              ><label class="field"
+                ><span>Height</span><input id="editH" type="number"
+              /></label>
+            </div>
+            <div class="two-col">
+              <label class="field"
+                ><span>Fill</span><input id="editFill" type="color" /></label
+              ><label class="field"
+                ><span>Text</span><input id="editColor" type="color"
+              /></label>
+            </div>
+            <div class="two-col action-pair">
+              <button id="copyComponent" class="wide-button secondary">
+                Copy</button
+              ><button id="pasteComponent" class="wide-button secondary">
+                Paste
+              </button>
+            </div>
+            <button id="deleteComponent" class="danger-button">Delete</button>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">Saved Screens</div>
+          <div id="savedList" class="saved-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">History</div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </aside>
+    </div>
+    <dialog id="exportDialog">
+      <div class="dialog-head">
+        <h2>Export Code</h2>
+        <button id="closeExport">x</button>
+      </div>
+      <div class="export-tabs">
+        <button class="export-tab active" data-export="react">React</button
+        ><button class="export-tab" data-export="html">HTML</button
+        ><button class="export-tab" data-export="css">CSS</button>
+      </div>
+      <textarea id="exportCode"></textarea
+      ><button id="copyCode" class="wide-button">Copy Code</button>
+    </dialog>
+    <div id="toast"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
